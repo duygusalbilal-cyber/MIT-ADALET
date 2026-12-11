@@ -1,9 +1,0 @@
-Binaries/
-Intermediate/
-Saved/
-DerivedDataCache/
-.vs/
-BuildOutput/
-*.sln
-/MapGeneration.log
-/Build/Windows/FileOpenOrder/
