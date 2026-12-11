@@ -1,0 +1,158 @@
+name: MİT Edition CI
+
+on:
+  push:
+    branches: [main, 'codex/**']
+    tags: ['mit-v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  windows:
+    name: Windows build, tests, packaging
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Version
+        id: ver
+        shell: pwsh
+        run: |
+          [xml]$p = Get-Content src/Forge.Desktop/Forge.Desktop.csproj
+          $v = $p.Project.PropertyGroup.Version | Select-Object -First 1
+          if ($env:GITHUB_REF -like 'refs/tags/mit-v*') { $v = $env:GITHUB_REF_NAME.Substring(5) }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Restore
+        run: dotnet restore UnrealGameForge.sln
+
+      - name: Build (Release)
+        run: dotnet build UnrealGameForge.sln -c Release --no-restore -p:Version=${{ steps.ver.outputs.version }}
+
+      - name: Unit + integration tests (Unreal gerektirmeyen)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts/test-reports | Out-Null
+          dotnet run --project tests/Forge.Tests -c Release --no-build -- --junit=artifacts/test-reports/core-tests.xml
+          if ($LASTEXITCODE -ne 0) { throw "Core tests failed: $LASTEXITCODE" }
+
+      - name: Unreal E2E (bu runner'da Unreal yok → 'skipped' raporlanır, başarı sayılmaz)
+        shell: pwsh
+        run: dotnet run --project tests/Forge.Tests -c Release --no-build -- --unreal-e2e --junit=artifacts/test-reports/unreal-e2e-github-runner.xml
+
+      - name: Security checks
+        shell: pwsh
+        run: |
+          dotnet list UnrealGameForge.sln package --vulnerable --include-transitive | Tee-Object artifacts/test-reports/vulnerable-packages.txt
+          python -m py_compile unreal/EditorScripts/forge_import.py unreal/EditorScripts/forge_create_map.py unreal/EditorScripts/forge_validate.py
+          # Depoda gizli anahtar olmamalı
+          $hits = git grep -nE "gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}" -- . ':!tests/*'
+          if ($hits) { $hits; throw "Possible secret committed" }
+          $global:LASTEXITCODE = 0   # git grep eşleşme bulamayınca 1 döner; bu başarıdır
+
+      - name: Publish (win-x64, self-contained)
+        run: dotnet publish src/Forge.Desktop/Forge.Desktop.csproj -c Release -r win-x64 --self-contained true -p:Version=${{ steps.ver.outputs.version }} -o artifacts/publish
+
+      - name: UI smoke test (pencere + tüm sayfalar, TR ve EN)
+        shell: pwsh
+        run: |
+          $p = Start-Process artifacts/publish/UnrealGameForgeMIT.exe -ArgumentList '--smoke-test','--out=artifacts/test-reports/ui-smoke.txt' -PassThru
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw "Smoke test timed out" }
+          Get-Content artifacts/test-reports/ui-smoke.txt
+          if ($p.ExitCode -ne 0) { throw "UI smoke test failed: $($p.ExitCode)" }
+
+      - name: Portable ZIP
+        shell: pwsh
+        run: Compress-Archive -Path artifacts/publish/* -DestinationPath artifacts/UNREAL-GAME-FORGE-MIT-PORTABLE.zip -Force
+
+      - name: Setup EXE (Inno Setup)
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress | Out-Null }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc /DAppVersion=${{ steps.ver.outputs.version }} /DPublishDir=..\artifacts\publish packaging\UnrealGameForge.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+          $h = (Get-FileHash artifacts/UNREAL-GAME-FORGE-MIT-SETUP.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  UNREAL-GAME-FORGE-MIT-SETUP.exe" | Out-File -Encoding ascii artifacts/UNREAL-GAME-FORGE-MIT-SETUP.exe.sha256
+          $h2 = (Get-FileHash artifacts/UNREAL-GAME-FORGE-MIT-PORTABLE.zip -Algorithm SHA256).Hash.ToLower()
+          "$h2  UNREAL-GAME-FORGE-MIT-PORTABLE.zip" | Out-File -Encoding ascii artifacts/UNREAL-GAME-FORGE-MIT-PORTABLE.zip.sha256
+
+      - name: Silent install / uninstall test
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP\ugf-install"
+          $p = Start-Process artifacts/UNREAL-GAME-FORGE-MIT-SETUP.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/CURRENTUSER',"/DIR=$dir","/LOG=artifacts\test-reports\setup.log" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Setup exit $($p.ExitCode)" }
+          if (-not (Test-Path "$dir\UnrealGameForgeMIT.exe")) { throw "EXE not installed" }
+          $u = Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -PassThru -Wait
+          for ($i = 0; $i -lt 30 -and (Test-Path "$dir\UnrealGameForgeMIT.exe"); $i++) { Start-Sleep -Seconds 1 }
+          if (Test-Path "$dir\UnrealGameForgeMIT.exe") { throw "Uninstall left the EXE" }
+          "install/uninstall OK" | Out-File artifacts/test-reports/install-test.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UNREAL-GAME-FORGE-MIT-SETUP
+          path: |
+            artifacts/UNREAL-GAME-FORGE-MIT-SETUP.exe
+            artifacts/UNREAL-GAME-FORGE-MIT-SETUP.exe.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UNREAL-GAME-FORGE-MIT-PORTABLE
+          path: |
+            artifacts/UNREAL-GAME-FORGE-MIT-PORTABLE.zip
+            artifacts/UNREAL-GAME-FORGE-MIT-PORTABLE.zip.sha256
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Test-Reports
+          path: artifacts/test-reports/
+
+      - name: Release (mit-v* etiketi veya commit mesajında [release])
+        if: startsWith(github.ref, 'refs/tags/mit-v') || (startsWith(github.ref, 'refs/heads/') && contains(github.event.head_commit.message, '[release]'))
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mit-v${{ steps.ver.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Unreal Game Forge — MİT Edition ${{ steps.ver.outputs.version }}
+          body_path: packaging/RELEASE_NOTES.md
+          files: |
+            artifacts/UNREAL-GAME-FORGE-MIT-SETUP.exe
+            artifacts/UNREAL-GAME-FORGE-MIT-SETUP.exe.sha256
+            artifacts/UNREAL-GAME-FORGE-MIT-PORTABLE.zip
+            artifacts/UNREAL-GAME-FORGE-MIT-PORTABLE.zip.sha256
+
+  unreal-e2e:
+    name: Real Unreal Engine E2E — MİT (self-hosted)
+    # Unreal Engine + Visual Studio kurulu, 'unreal' etiketli kendi runner'ınız gerekir.
+    # Etkinleştirmek için depo değişkeni: UNREAL_RUNNER = true, motor yolu: UNREAL_ENGINE_ROOT.
+    if: vars.UNREAL_RUNNER == 'true'
+    runs-on: [self-hosted, windows, unreal]
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+      - name: E2E
+        shell: pwsh
+        run: |
+          dotnet build tests/Forge.Tests -c Release
+          dotnet run --project tests/Forge.Tests -c Release --no-build -- --unreal-e2e "--engine=${{ vars.UNREAL_ENGINE_ROOT }}" "--work=$env:RUNNER_TEMP\forge-e2e" --junit=unreal-e2e.xml
+          if ($LASTEXITCODE -ne 0) { throw "Unreal E2E failed" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Unreal-E2E-Report
+          path: unreal-e2e.xml

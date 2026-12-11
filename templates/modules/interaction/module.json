@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "minEngine": "5.1",
+  "files": [
+    { "source": "ForgeInteractable.h", "target": "Source/{{PROJECT}}/Public/ForgeInteractable.h" },
+    { "source": "ForgeInteractable.cpp", "target": "Source/{{PROJECT}}/Private/ForgeInteractable.cpp" },
+    { "source": "ForgeInteractionComponent.h", "target": "Source/{{PROJECT}}/Public/ForgeInteractionComponent.h" },
+    { "source": "ForgeInteractionComponent.cpp", "target": "Source/{{PROJECT}}/Private/ForgeInteractionComponent.cpp" },
+    { "source": "ForgePickupActor.h", "target": "Source/{{PROJECT}}/Public/ForgePickupActor.h" },
+    { "source": "ForgePickupActor.cpp", "target": "Source/{{PROJECT}}/Private/ForgePickupActor.cpp" }
+  ],
+  "setupSteps": ["Haritaya ForgePickupActor yerleştirin; ItemId ve Prompt değerlerini ayarlayın."],
+  "testScenarios": [
+    "Eşyaya bakınca ekranda '[E] Al' istemi çıkar.",
+    "E'ye basınca eşya kaybolur; envanter modülü varsa envantere eklenir ve altyazıda bildirilir."
+  ]
+}

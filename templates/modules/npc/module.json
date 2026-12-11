@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "minEngine": "5.1",
+  "files": [
+    { "source": "ForgeNPCCharacter.h", "target": "Source/{{PROJECT}}/Public/ForgeNPCCharacter.h" },
+    { "source": "ForgeNPCCharacter.cpp", "target": "Source/{{PROJECT}}/Private/ForgeNPCCharacter.cpp" },
+    { "source": "ForgeNPCAIController.h", "target": "Source/{{PROJECT}}/Public/ForgeNPCAIController.h" },
+    { "source": "ForgeNPCAIController.cpp", "target": "Source/{{PROJECT}}/Private/ForgeNPCAIController.cpp" }
+  ],
+  "setupSteps": ["Haritada NavMeshBoundsVolume olmalı (Forge harita betiği ekler).", "ForgeNPCCharacter'ı haritaya yerleştirin."],
+  "testScenarios": ["PIE: NPC NavMesh üzerinde rastgele dolaşır.", "Etkileşim+diyalog modülü varsa E ile konuşulur, konuşurken durur."]
+}

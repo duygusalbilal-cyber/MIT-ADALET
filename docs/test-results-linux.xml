@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Forge.Core (Unreal gerektirmeyen)" tests="41" failures="0" time="1.64">
+  <testcase classname="Integration" name="BackupTests.BackupVerifyTamperRestore" time="0.234" />
+  <testcase classname="Unit" name="BuildTests.BatchArgumentsAreSanitized" time="0.002" />
+  <testcase classname="Unit" name="BuildTests.BuildCookRunArguments" time="0.002" />
+  <testcase classname="Unit" name="BuildTests.PackageVerifierDoesNotTrustLoneExe" time="0.003" />
+  <testcase classname="Integration" name="BuildTests.ProcessRunnerCapturesOutputAndCancels" time="0.537" />
+  <testcase classname="Unit" name="BuildTests.StageAndExitCodeParsing" time="0.001" />
+  <testcase classname="Unit" name="EngineTests.ManualEngineDiscoveryRequiresBuildVersion" time="0.004" />
+  <testcase classname="Unit" name="EngineTests.ParsersReadEpicFormats" time="0.002" />
+  <testcase classname="Unit" name="EngineTests.SystemProbeNeverInventsComponents" time="0.007" />
+  <testcase classname="Unit" name="GeneratorTests.AddModuleRespectsUserEdits" time="0.013" />
+  <testcase classname="Unit" name="GeneratorTests.AllCombinationsProduceConsistentSources" time="0.217" />
+  <testcase classname="Unit" name="GeneratorTests.FolderConflictIsReportedNotOverwritten" time="0.015" />
+  <testcase classname="Unit" name="GeneratorTests.GeneratesValidUnrealProjectForMit" time="0.009" />
+  <testcase classname="Integration" name="HashAndCopyTests.LargeStreamingCopyReportsRealBytes" time="0.293" />
+  <testcase classname="Unit" name="HashAndCopyTests.Sha256KnownVector" time="0.000" />
+  <testcase classname="Unit" name="HealthTests.DefaultMapSetterUpdatesIni" time="0.009" />
+  <testcase classname="Unit" name="HealthTests.LogAnalyzerExplainsInTurkish" time="0.007" />
+  <testcase classname="Unit" name="HealthTests.UncheckedIsNeverReady" time="0.014" />
+  <testcase classname="Unit" name="ImportTests.ClassifierUsesContentNotJustExtension" time="0.006" />
+  <testcase classname="Integration" name="ImportTests.ConflictsRequireConsentAndReplaceIsReversible" time="0.059" />
+  <testcase classname="Integration" name="ImportTests.CopyImportCommitsAndPreservesContentPaths" time="0.018" />
+  <testcase classname="Integration" name="ImportTests.FailedEditorImportRollsBackEverything" time="0.024" />
+  <testcase classname="Integration" name="ImportTests.InterruptedTransactionIsRecoveredOnStartup" time="0.019" />
+  <testcase classname="Integration" name="ImportTests.ZipImportGoesThroughSafeExtraction" time="0.009" />
+  <testcase classname="Unit" name="ManifestTests.CatalogHasAtLeastThreeImplementedTemplatesAnd16Genres" time="0.001" />
+  <testcase classname="Unit" name="ManifestTests.IdeaAnalyzerMapsKnownAndFlagsUnsupported" time="0.013" />
+  <testcase classname="Unit" name="ManifestTests.InvalidManifestRejected" time="0.001" />
+  <testcase classname="Unit" name="ManifestTests.JsonRoundTrip" time="0.001" />
+  <testcase classname="Unit" name="ManifestTests.LocalizationSwitches" time="0.000" />
+  <testcase classname="Unit" name="ManifestTests.ModuleResolutionAddsDependenciesAndRejectsUnimplemented" time="0.000" />
+  <testcase classname="Unit" name="NamingTests.LongAndReservedNames" time="0.000" />
+  <testcase classname="Unit" name="NamingTests.TurkishNamesAreNormalized" time="0.000" />
+  <testcase classname="Security" name="SecurityTests.OperationReportIsMasked" time="0.030" />
+  <testcase classname="Security" name="SecurityTests.SecretsAreMasked" time="0.000" />
+  <testcase classname="Security" name="SecurityTests.UpdateWithoutChecksumIsIgnored" time="0.001" />
+  <testcase classname="Unit" name="TemplateTests.ConditionalBlocks" time="0.000" />
+  <testcase classname="Unit" name="TemplateTests.MalformedTemplatesThrow" time="0.001" />
+  <testcase classname="Security" name="ZipTests.CorruptArchiveRejected" time="0.001" />
+  <testcase classname="Security" name="ZipTests.SymlinkAndDuplicatesBlockedValidExtracts" time="0.003" />
+  <testcase classname="Security" name="ZipTests.ZipBombRatioRejected" time="0.081" />
+  <testcase classname="Security" name="ZipTests.ZipSlipIsBlocked" time="0.002" />
+</testsuite>

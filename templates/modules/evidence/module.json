@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "minEngine": "5.1",
+  "files": [
+    { "source": "ForgeEvidenceSubsystem.h", "target": "Source/{{PROJECT}}/Public/ForgeEvidenceSubsystem.h" },
+    { "source": "ForgeEvidenceSubsystem.cpp", "target": "Source/{{PROJECT}}/Private/ForgeEvidenceSubsystem.cpp" }
+  ],
+  "setupSteps": ["Haritadaki ForgePickupActor'da EvidenceId, DisplayName ve Description alanlarını doldurun.", "Karşılaştırma kurallarını RegisterMatch ile (ör. GameMode BeginPlay veya Blueprint) tanımlayın."],
+  "testScenarios": ["EvidenceId dolu eşyayı E ile al → delil listesine eklenir, altyazıda bildirilir.", "RegisterMatch(Bilet, Tanık) sonrası CompareEvidence → true ve sonuç metni.", "F5/F9 sonrası deliller korunur."]
+}

@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "minEngine": "5.1",
+  "files": [
+    { "source": "ForgeHealthComponent.h", "target": "Source/{{PROJECT}}/Public/ForgeHealthComponent.h" },
+    { "source": "ForgeHealthComponent.cpp", "target": "Source/{{PROJECT}}/Private/ForgeHealthComponent.cpp" }
+  ],
+  "setupSteps": ["Oyuncu karakterine otomatik eklenir. Hasar için UGameplayStatics::ApplyDamage kullanın."],
+  "testScenarios": ["ApplyDamage(30) → sağlık 70.", "Sağlık 0 → OnDeath bir kez tetiklenir.", "Çok oyunculuda sağlık istemcilere replike edilir."]
+}

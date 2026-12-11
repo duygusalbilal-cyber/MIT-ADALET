@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Bağımsız test çalıştırıcı: NuGet paketi gerektirmez, hem yerelde hem CI'da çalışır.
+       Çıkış kodu = başarısız test sayısı. JUnit XML raporu yazar (test-results.xml). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <NoWarn>CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Forge.Core\Forge.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\templates\**\*" LinkBase="templates" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\unreal\EditorScripts\*.py" LinkBase="templates\editor-scripts" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

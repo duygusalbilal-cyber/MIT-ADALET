@@ -1,0 +1,801 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:Forge.Desktop.ViewModels"
+                    xmlns:inf="clr-namespace:Forge.Desktop.Infrastructure">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/UnrealGameForgeMIT;component/Themes/Theme.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- ============ KONTROL MERKEZİ ============ -->
+    <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="{inf:T 'Kontrol Merkezi', 'Control Center'}" />
+            <TextBlock Style="{StaticResource Sub}" Text="{inf:T 'Bilgisayarınızın Unreal Engine geliştirme ortamı. Forge hiçbir SDK veya motoru izinsiz kurmaz; eksikleri açıkça gösterir.', 'Your Unreal Engine development environment. Forge never installs SDKs or engines without permission.'}" />
+            <TextBlock Style="{StaticResource H2}" FontSize="20" Text="{inf:T 'HANGİ OYUNU GELİŞTİRMEK İSTİYORSUN?', 'WHICH GAME DO YOU WANT TO DEVELOP?'}" />
+            <WrapPanel Margin="0,0,0,8">
+                <ItemsControl ItemsSource="{Binding Profiles}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CardBox}" Width="420" Margin="0,0,12,12" BorderBrush="{StaticResource Teal}">
+                                <StackPanel>
+                                    <Border Height="4" CornerRadius="2" Background="{StaticResource AccentGradient}" Margin="0,0,0,10" />
+                                    <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding SubtitleTr}" Foreground="{StaticResource Teal}" Margin="0,2,0,6" />
+                                    <TextBlock Text="{Binding Manifest.Description}" Foreground="{StaticResource Muted}" Margin="0,0,0,8" />
+                                    <Button Style="{StaticResource Primary}" HorizontalAlignment="Left" Content="{inf:T 'Bu oyunu seç', 'Select this game'}"
+                                            Command="{Binding DataContext.SelectProfileCommand, RelativeSource={RelativeSource AncestorType=ItemsControl, AncestorLevel=1}}" CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Style="{StaticResource CardBox}" Width="260" Margin="0,0,12,12">
+                    <StackPanel>
+                        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{inf:T '+ Başka oyun ekle', '+ Add another game'}" />
+                        <TextBlock Foreground="{StaticResource Muted}" Margin="0,4,0,8" Text="{inf:T 'Sihirbazla yeni bir oyun tanımlayın.', 'Define a new game with the wizard.'}" />
+                        <Button Content="{inf:T 'Yeni Oyun Oluştur', 'Create New Game'}" Command="{Binding GoCommand}" CommandParameter="new" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+            <Border Style="{StaticResource CardBox}" Visibility="{Binding FirstRun, Converter={StaticResource BoolVis}}" BorderBrush="{StaticResource Accent}">
+                <TextBlock Text="{inf:T 'İlk açılış: sistem taranıyor. Tarama bitince aşağıdaki rapor dolacak.', 'First run: scanning the system.'}" />
+            </Border>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="320" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource CardBox}" Margin="0,0,12,12">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource H2}" Margin="0,0,0,8" Text="{inf:T 'Sistem uygunluk raporu', 'System readiness report'}" />
+                        <TextBlock Text="{Binding Summary}" FontFamily="Consolas" Margin="0,0,0,8" />
+                        <Button Style="{StaticResource Primary}" HorizontalAlignment="Left" Content="{inf:T 'Yeniden tara', 'Rescan'}" Command="{Binding RefreshCommand}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardBox}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource H2}" Margin="0,0,0,8" Text="{inf:T 'Hızlı başlat', 'Quick start'}" />
+                        <Button Style="{StaticResource Primary}" Content="{inf:T 'YENİ OYUN OLUŞTUR', 'CREATE NEW GAME'}" Command="{Binding GoCommand}" CommandParameter="new" HorizontalAlignment="Stretch" />
+                        <Button Content="{inf:T 'Dosya aktar', 'Import files'}" Command="{Binding GoCommand}" CommandParameter="import" HorizontalAlignment="Stretch" />
+                        <Button Content="{inf:T 'OYUNU WINDOWS EXE OLARAK OLUŞTUR', 'BUILD GAME AS WINDOWS EXE'}" Command="{Binding GoCommand}" CommandParameter="build" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <DataGrid ItemsSource="{Binding Checks}" IsReadOnly="True" MinHeight="200">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{inf:T 'Bileşen', 'Component'}" Binding="{Binding Name}" Width="200" />
+                    <DataGridTemplateColumn Header="{inf:T 'Durum', 'State'}" Width="130">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate><ContentControl Content="{Binding State}" ContentTemplate="{StaticResource StateBadge}" /></DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{inf:T 'Ayrıntı', 'Detail'}" Binding="{Binding Detail}" Width="*">
+                        <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style></DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ============ YENİ OYUN ============ -->
+    <DataTemplate DataType="{x:Type vm:NewGameViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="{inf:T 'Hangi oyunu yapacağız?', 'What game are we making?'}" />
+            <TextBlock Style="{StaticResource Sub}" Text="{inf:T 'Seçimleriniz yapılandırılmış bir manifeste dönüşür. Forge yalnızca desteklenen sistemlerin kaynak kodunu üretir; harita, karakter ve şehir modeli üretilmiş gibi gösterilmez.', 'Your choices become a structured manifest. Forge only generates source for supported systems.'}" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource CardBox}">
+                    <StackPanel>
+                        <Label Content="{inf:T 'Oyun adı', 'Game name'}" />
+                        <TextBox Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}" FontSize="16" />
+                        <TextBlock Text="{Binding ProjectNamePreview}" Foreground="{StaticResource Muted}" Margin="0,-4,0,8" />
+                        <Label Content="{inf:T 'Oyun türü', 'Genre'}" />
+                        <ComboBox ItemsSource="{Binding Genres}" SelectedItem="{Binding Genre}" DisplayMemberPath="Name" />
+                        <TextBlock Text="{Binding GenreNote}" Foreground="#F5B842" Visibility="{Binding GenreNote, Converter={StaticResource NullCollapsed}}" Margin="0,0,0,8" />
+                        <Label Content="{inf:T 'Başlangıç şablonu', 'Starter template'}" />
+                        <ComboBox ItemsSource="{Binding Templates}" SelectedItem="{Binding Template}" DisplayMemberPath="Name" />
+                        <TextBlock Text="{Binding Template.Note}" Foreground="{StaticResource Muted}" Margin="0,0,0,8" />
+                        <Label Content="{inf:T 'Oyun açıklaması', 'Description'}" />
+                        <TextBox Text="{Binding Description}" Height="56" TextWrapping="Wrap" AcceptsReturn="True" />
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <Label Content="{inf:T 'Ülke', 'Country'}" />
+                                <TextBox Text="{Binding Country}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <Label Content="{inf:T 'Şehir / bölge', 'City / region'}" />
+                                <TextBox Text="{Binding Region}" />
+                            </StackPanel>
+                        </Grid>
+                        <WrapPanel>
+                            <CheckBox Content="{inf:T 'Açık dünya', 'Open world'}" IsChecked="{Binding OpenWorld}" />
+                            <CheckBox Content="{inf:T 'Birinci şahıs (kapalıysa üçüncü şahıs)', 'First person (else third person)'}" IsChecked="{Binding FirstPerson}" />
+                        </WrapPanel>
+                        <Label Content="{inf:T 'Oyuncu modu', 'Player mode'}" />
+                        <ComboBox ItemsSource="{Binding PlayerModes}" SelectedItem="{Binding Players}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition Width="110" /></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <Label Content="{inf:T 'Ana karakter tipi', 'Main character type'}" />
+                                <TextBox Text="{Binding MainCharacterType}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <Label Content="{inf:T 'Karakter sayısı', 'Characters'}" />
+                                <TextBox Text="{Binding CharacterCount}" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition /><ColumnDefinition Width="10" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <Label Content="{inf:T 'Seslendirme dili', 'Voice language'}" />
+                                <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding VoiceLanguage}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <Label Content="{inf:T 'Altyazı dilleri', 'Subtitle languages'}" />
+                                <TextBox Text="{Binding SubtitleLanguages}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <Label Content="{inf:T 'Grafik hedefi', 'Graphics target'}" />
+                                <ComboBox ItemsSource="{Binding GraphicsLevels}" SelectedItem="{Binding Graphics}" />
+                            </StackPanel>
+                        </Grid>
+                        <Label Content="{inf:T 'Harita yapısı (Editor ile oluşturulur)', 'Map layout (created via Editor)'}" />
+                        <ComboBox ItemsSource="{Binding MapLayouts}" SelectedItem="{Binding MapLayout}" DisplayMemberPath="Name" />
+                        <TextBlock Text="{Binding MapLayout.Note}" Foreground="{StaticResource Muted}" />
+                        <Label Content="{inf:T 'Hedef platform / motor', 'Target platform / engine'}" />
+                        <TextBlock Text="{inf:T 'Win64 · üst çubuktaki seçili Unreal Engine sürümü', 'Win64 · engine selected in the top bar'}" />
+                    </StackPanel>
+                </Border>
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource CardBox}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Margin="0,0,0,6" Text="{inf:T 'NASIL BİR OYUN YAPMAK İSTİYORSUN?', 'WHAT KIND OF GAME DO YOU WANT TO MAKE?'}" />
+                            <TextBox Text="{Binding Idea}" Height="150" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" />
+                            <TextBlock Foreground="{StaticResource Muted}" Text="{inf:T 'Bu bir yapay zekâ değildir: metin tanımlı anahtar kelimelerle eşleştirilir. Tanınmayan veya desteklenmeyen istekler proje planına gereksinim olarak yazılır.', 'Not an AI: text is matched against known keywords. Unsupported requests are written to the plan as requirements.'}" />
+                            <WrapPanel Margin="0,8,0,0">
+                                <Button Content="{inf:T 'Metni çözümle', 'Analyze text'}" Command="{Binding AnalyzeCommand}" />
+                                <Button Content="{inf:T 'MİT profilini yükle', 'Load MİT profile'}" Command="{Binding LoadMitCommand}" />
+                                <Button Content="{inf:T 'JSON manifest içe aktar', 'Import JSON manifest'}" Command="{Binding ImportManifestCommand}" />
+                                <Button Content="{inf:T 'Manifesti kaydet', 'Save manifest'}" Command="{Binding ExportManifestCommand}" />
+                            </WrapPanel>
+                            <ItemsControl ItemsSource="{Binding Findings}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Margin="0,2">
+                                            <Run Text="•" Foreground="{StaticResource Accent}" />
+                                            <Run Text="{Binding Keyword, Mode=OneWay}" FontWeight="SemiBold" />
+                                            <Run Text="→" Foreground="{StaticResource Muted}" />
+                                            <Run Text="{Binding Message, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardBox}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Margin="0,0,0,6" Text="{inf:T 'Başlangıç oyun sistemleri', 'Starter game systems'}" />
+                            <ItemsControl ItemsSource="{Binding Modules}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,2,0,4">
+                                            <CheckBox IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}">
+                                                <TextBlock><Run Text="{Binding Name, Mode=OneWay}" /> <Run Text="{Binding Badge, Mode=OneWay}" Foreground="{StaticResource Accent2}" FontSize="11" /></TextBlock>
+                                            </CheckBox>
+                                            <TextBlock Text="{Binding Note}" Foreground="{StaticResource Muted}" FontSize="11" Margin="22,0,0,0" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardBox}" BorderBrush="{StaticResource Accent}">
+                        <StackPanel>
+                            <Label Content="{inf:T 'Proje klasörü (üst klasör)', 'Project folder (parent)'}" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Margin="8,0,0,8" Content="…" Command="{Binding BrowseCommand}" />
+                                <TextBox Text="{Binding ParentDir}" />
+                            </DockPanel>
+                            <CheckBox Content="{inf:T 'Oluşturduktan sonra C++ kodunu derle (Visual Studio gerekir)', 'Build C++ after creating (needs Visual Studio)'}" IsChecked="{Binding BuildAfterCreate}" />
+                            <CheckBox Content="{inf:T 'Derleme başarılıysa Editor ile başlangıç haritasını oluştur ve yükleme testini yap', 'If build succeeds, create the starter map via Editor and load-test it'}" IsChecked="{Binding CreateMapAfterBuild}" />
+                            <Button Style="{StaticResource Primary}" Margin="0,10,0,4" Padding="18,10" FontSize="15" Content="{inf:T 'PROJE OLUŞTUR', 'CREATE PROJECT'}" Command="{Binding CreateCommand}" HorizontalAlignment="Left" />
+                            <ItemsControl ItemsSource="{Binding Steps}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,4">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="130" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                            <ContentControl Content="{Binding Status}" ContentTemplate="{StaticResource StateBadge}" VerticalAlignment="Top" />
+                                            <TextBlock Grid.Column="1"><Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" /><LineBreak /><Run Text="{Binding Detail, Mode=OneWay}" Foreground="{StaticResource Muted}" /></TextBlock>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ============ PROJELER ============ -->
+    <DataTemplate DataType="{x:Type vm:ProjectsViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="{inf:T 'Oyun Projelerim', 'My Game Projects'}" />
+            <TextBlock Style="{StaticResource Sub}" Text="{inf:T 'Her proje kendi klasöründe tutulur; dosyaları birbirine karışmaz. Listeden kaldırmak dosyaları silmez.', 'Each project lives in its own folder. Removing from the list never deletes files.'}" />
+            <Button HorizontalAlignment="Left" Content="{inf:T 'Var olan .uproject aç', 'Open existing .uproject'}" Command="{Binding OpenExistingCommand}" />
+            <ItemsControl ItemsSource="{Binding Projects}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardBox}" Width="380" Margin="0,0,12,12">
+                            <StackPanel>
+                                <Border Height="4" CornerRadius="2" Background="{StaticResource AccentGradient}" Margin="0,0,0,10" />
+                                <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Genre}" Foreground="{StaticResource Accent2}" Margin="0,0,0,8" />
+                                <TextBlock FontSize="12" Foreground="{StaticResource Muted}">
+                                    <Run Text="{inf:T 'Unreal:', 'Unreal:'}" /> <Run Text="{Binding Engine, Mode=OneWay}" Foreground="{StaticResource Text}" /><LineBreak />
+                                    <Run Text="{inf:T 'Klasör:', 'Folder:'}" /> <Run Text="{Binding Dir, Mode=OneWay}" Foreground="{StaticResource Text}" /><LineBreak />
+                                    <Run Text="{inf:T 'Son açılma:', 'Last opened:'}" /> <Run Text="{Binding LastOpened, Mode=OneWay}" Foreground="{StaticResource Text}" /><LineBreak />
+                                    <Run Text="{inf:T 'Son yedek:', 'Last backup:'}" /> <Run Text="{Binding LastBackup, Mode=OneWay}" Foreground="{StaticResource Text}" /><LineBreak />
+                                    <Run Text="{inf:T 'Disk boyutu:', 'Disk size:'}" /> <Run Text="{Binding Size, Mode=OneWay}" Foreground="{StaticResource Text}" /><LineBreak />
+                                    <Run Text="{inf:T 'Son hata:', 'Last error:'}" /> <Run Text="{Binding LastError, Mode=OneWay}" Foreground="{StaticResource Text}" /><LineBreak />
+                                    <Run Text="{inf:T 'Modüller:', 'Modules:'}" /> <Run Text="{Binding Modules, Mode=OneWay}" Foreground="{StaticResource Text}" />
+                                </TextBlock>
+                                <StackPanel Orientation="Horizontal" Margin="0,8">
+                                    <TextBlock Text="{inf:T 'Derleme', 'Build'}" Foreground="{StaticResource Muted}" Margin="0,0,6,0" />
+                                    <ContentControl Content="{Binding BuildState}" ContentTemplate="{StaticResource StateBadge}" />
+                                    <TextBlock Text="{inf:T 'Paket', 'Package'}" Foreground="{StaticResource Muted}" Margin="14,0,6,0" />
+                                    <ContentControl Content="{Binding PackageState}" ContentTemplate="{StaticResource StateBadge}" />
+                                </StackPanel>
+                                <WrapPanel>
+                                    <Button Style="{StaticResource Primary}" Content="{inf:T 'Etkin yap', 'Activate'}" Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                    <Button Content="{inf:T 'Editor ile aç', 'Open in Editor'}" Command="{Binding DataContext.OpenInEditorCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                    <Button Content="{inf:T 'Klasör', 'Folder'}" Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                    <Button Content="{inf:T 'Listeden kaldır', 'Remove'}" Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ============ MOTORLAR ============ -->
+    <DataTemplate DataType="{x:Type vm:EnginesViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="{inf:T 'Unreal Engine Yönetimi', 'Unreal Engine Management'}" />
+            <TextBlock Style="{StaticResource Sub}" Text="{inf:T 'Epic Games Launcher kurulumları, kayıt defteri ve kaynak derlemeleri otomatik bulunur. Motor klasörüne hiçbir dosya kopyalanmaz.', 'Launcher installs, registry and source builds are detected automatically. Nothing is ever copied into the engine folder.'}" />
+            <WrapPanel>
+                <Button Style="{StaticResource Primary}" Content="{inf:T 'Seçili motoru kullan', 'Use selected engine'}" Command="{Binding UseCommand}" />
+                <Button Content="{inf:T 'Yeniden tara', 'Rescan'}" Command="{Binding RescanCommand}" />
+                <Button Content="{inf:T 'Motor klasörü ekle…', 'Add engine folder…'}" Command="{Binding AddManualCommand}" />
+                <Button Content="{inf:T 'Epic Games Launcher aç', 'Open Epic Games Launcher'}" Command="{Binding OpenLauncherCommand}" />
+            </WrapPanel>
+            <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" IsReadOnly="True" SelectionMode="Single" MinHeight="160">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{inf:T 'Sürüm', 'Version'}" Binding="{Binding Version}" Width="80" />
+                    <DataGridTextColumn Header="{inf:T 'Kaynak', 'Source'}" Binding="{Binding Source}" Width="90" />
+                    <DataGridTextColumn Header="EngineAssociation" Binding="{Binding Association}" Width="130" />
+                    <DataGridTextColumn Header="Editor" Binding="{Binding Editor}" Width="60" />
+                    <DataGridTextColumn Header="UAT" Binding="{Binding Uat}" Width="50" />
+                    <DataGridTextColumn Header="{inf:T 'Klasör', 'Folder'}" Binding="{Binding Root}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Style="{StaticResource H2}" Text="{inf:T 'Uyumluluk', 'Compatibility'}" />
+            <TextBlock Text="{Binding Selected.Compatibility}" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ============ DOSYA AKTARMA ============ -->
+    <DataTemplate DataType="{x:Type vm:ImportViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="{inf:T 'Dosya Aktarma Merkezi', 'File Import Center'}" />
+            <TextBlock Style="{StaticResource Sub}" Text="{inf:T 'İncele → doğrula → hedefle → çakışma → disk → SHA-256 → yedek → aktar → Unreal doğrulaması → kesinleştir. Başarısız aktarım tamamen geri alınır.', 'Inspect → validate → target → conflicts → disk → SHA-256 → backup → import → Unreal verification → commit. Failed imports are fully rolled back.'}" />
+            <Border Style="{StaticResource CardBox}" inf:FileDrop.Command="{Binding DropCommand}" BorderBrush="{StaticResource Accent}" Background="#151A24" MinHeight="90">
+                <StackPanel>
+                    <TextBlock FontSize="15" FontWeight="SemiBold" Text="{inf:T 'Dosyaları veya klasörleri buraya sürükleyip bırakın', 'Drag and drop files or folders here'}" />
+                    <TextBlock Foreground="{StaticResource Muted}" Text="ZIP · .uasset/.umap · FBX · glTF/GLB · OBJ · PNG/JPG/EXR/TGA · WAV/OGG/FLAC · C++ · CSV · JSON · Plugin" />
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Content="{inf:T 'Dosya ekle…', 'Add files…'}" Command="{Binding AddFilesCommand}" />
+                        <Button Content="{inf:T 'Klasör ekle…', 'Add folders…'}" Command="{Binding AddFolderCommand}" />
+                        <Button Content="{inf:T 'Temizle', 'Clear'}" Command="{Binding ClearCommand}" />
+                    </WrapPanel>
+                    <ItemsControl ItemsSource="{Binding Sources}" Foreground="{StaticResource Muted}" />
+                </StackPanel>
+            </Border>
+            <WrapPanel>
+                <TextBlock VerticalAlignment="Center" Margin="0,0,8,8" Text="{inf:T 'Animasyonlar için iskelet yolu:', 'Skeleton path for animations:'}" />
+                <TextBox Width="360" Text="{Binding SkeletonForAnimations}" ToolTip="/Game/Characters/Hero/Meshes/SK_Hero_Skeleton" />
+                <Button Style="{StaticResource Primary}" Margin="12,0,8,8" Content="{inf:T 'İncele ve planla', 'Inspect and plan'}" Command="{Binding AnalyzeCommand}" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <ItemsControl ItemsSource="{Binding Warnings}">
+                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat='⚠ {0}'}" Foreground="#F5B842" /></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <DataGrid ItemsSource="{Binding Items}" Height="340" Margin="0,8,0,8">
+                <DataGrid.Columns>
+                    <DataGridCheckBoxColumn Header="✓" Binding="{Binding Selected, UpdateSourceTrigger=PropertyChanged}" Width="34" />
+                    <DataGridTextColumn Header="{inf:T 'Ad', 'Name'}" Binding="{Binding TargetName}" Width="170" />
+                    <DataGridTextColumn Header="{inf:T 'Tür', 'Type'}" Binding="{Binding Kind}" Width="100" IsReadOnly="True" />
+                    <DataGridTextColumn Header="{inf:T 'Boyut', 'Size'}" Binding="{Binding Size, Converter={StaticResource Bytes}}" Width="70" IsReadOnly="True" />
+                    <DataGridTextColumn Header="{inf:T 'Kaynak', 'Source'}" Binding="{Binding DisplaySource}" Width="200" IsReadOnly="True" />
+                    <DataGridTextColumn Header="{inf:T 'Hedef klasör (düzenlenebilir)', 'Target folder (editable)'}" Binding="{Binding TargetFolder}" Width="200" />
+                    <DataGridTextColumn Header="{inf:T 'Uyumluluk', 'Compatibility'}" Binding="{Binding Method}" Width="100" IsReadOnly="True" />
+                    <DataGridTextColumn Header="{inf:T 'Bağımlılık', 'Dependencies'}" Binding="{Binding Dependencies}" Width="110" IsReadOnly="True" />
+                    <DataGridCheckBoxColumn Header="{inf:T 'Çakışma', 'Conflict'}" Binding="{Binding Conflict}" Width="60" IsReadOnly="True" />
+                    <DataGridCheckBoxColumn Header="{inf:T 'Aynı (hash)', 'Identical'}" Binding="{Binding Identical}" Width="70" IsReadOnly="True" />
+                    <DataGridTextColumn Header="{inf:T 'Durum', 'Status'}" Binding="{Binding Status}" Width="80" IsReadOnly="True" />
+                    <DataGridTextColumn Header="{inf:T 'Neden / hata', 'Reason / error'}" Binding="{Binding Reason}" Width="300" IsReadOnly="True" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <WrapPanel>
+                <CheckBox Content="{inf:T 'Çakışanların üzerine yaz (eski sürüm işlem klasörüne yedeklenir)', 'Overwrite conflicts (old version is backed up)'}" IsChecked="{Binding Overwrite}" />
+                <Button Content="{inf:T 'Hedefleri yeniden denetle', 'Recheck targets'}" Command="{Binding RecheckCommand}" />
+                <Button Style="{StaticResource Primary}" Content="{inf:T 'AKTARIMI BAŞLAT', 'START IMPORT'}" Command="{Binding ImportCommand}" />
+            </WrapPanel>
+            <TextBlock Style="{StaticResource H2}" Text="{inf:T 'Aktarım geçmişi (geri alınabilir)', 'Import history (undoable)'}" />
+            <DataGrid ItemsSource="{Binding History}" IsReadOnly="True" Height="180">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="200" />
+                    <DataGridTextColumn Header="{inf:T 'Durum', 'State'}" Binding="{Binding State}" Width="100" />
+                    <DataGridTextColumn Header="{inf:T 'Başlangıç (UTC)', 'Started (UTC)'}" Binding="{Binding StartedUtc}" Width="150" />
+                    <DataGridTextColumn Header="{inf:T 'Hata', 'Error'}" Binding="{Binding Error}" Width="*" />
+                    <DataGridTemplateColumn Width="110">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate><Button Margin="2" Padding="8,2" Content="{inf:T 'Geri al', 'Undo'}" Command="{Binding DataContext.UndoCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" /></DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ============ KÜTÜPHANE / KARAKTERLER ============ -->
+    <DataTemplate DataType="{x:Type vm:LibraryViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="{Binding Title}" />
+            <TextBlock Style="{StaticResource Sub}" Text="{Binding Note}" />
+            <WrapPanel>
+                <TextBox Width="300" Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged, Delay=300}" ToolTip="Filtre / filter" />
+                <Button Margin="8,0,8,8" Content="{inf:T 'Yenile', 'Refresh'}" Command="{Binding RefreshCommand}" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Info}" Foreground="{StaticResource Muted}" Margin="0,0,0,8" />
+            <DataGrid ItemsSource="{Binding Assets}" IsReadOnly="True" Height="480">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{inf:T 'Unreal yolu', 'Unreal path'}" Binding="{Binding Relative}" Width="*" />
+                    <DataGridTextColumn Header="{inf:T 'Tür (tahmini)', 'Type (guessed)'}" Binding="{Binding Type}" Width="180" />
+                    <DataGridTextColumn Header="{inf:T 'Boyut', 'Size'}" Binding="{Binding Size, Converter={StaticResource Bytes}}" Width="90" />
+                    <DataGridTextColumn Header="{inf:T 'Değiştirilme', 'Modified'}" Binding="{Binding Modified}" Width="150" />
+                    <DataGridTemplateColumn Width="90">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate><Button Margin="2" Padding="8,2" Content="{inf:T 'Göster', 'Reveal'}" Command="{Binding DataContext.RevealCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" /></DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ============ HARİTALAR ============ -->
+    <DataTemplate DataType="{x:Type vm:MapsViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="{inf:T 'Harita Oluşturma Merkezi', 'Map Creation Center'}" />
+            <TextBlock Style="{StaticResource Sub}" Text="{inf:T 'Haritalar Unreal Editor otomasyonuyla gerçek .umap olarak oluşturulur, kaydedilir ve yeniden yüklenerek test edilir. Yükleme testi geçmeden başarılı sayılmaz. Gerçek coğrafi veri veya şehir modeli YOKTUR: İstanbul seçmek İstanbul modellenmiş demek değildir.', 'Maps are real .umap files created via Editor automation and load-tested. No real geographic or city data is included.'}" />
+            <Border Style="{StaticResource CardBox}">
+                <StackPanel>
+                    <Label Content="{inf:T 'Düzen', 'Layout'}" />
+                    <ComboBox ItemsSource="{Binding Layouts}" SelectedItem="{Binding Layout}" Width="380" HorizontalAlignment="Left">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate><TextBlock><Run Text="{Binding Name, Mode=OneWay}" /> <Run Text="{Binding Support, Mode=OneWay}" Foreground="Gray" FontSize="11" /></TextBlock></DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="{Binding Layout.Note}" Foreground="{StaticResource Muted}" Margin="0,0,0,8" />
+                    <Label Content="{inf:T 'Harita adı (/Game/Maps/…)', 'Map name (/Game/Maps/…)'}" />
+                    <TextBox Text="{Binding MapName}" Width="260" HorizontalAlignment="Left" />
+                    <CheckBox Content="{inf:T 'Varsayılan oyun haritası yap ve pakete ekle', 'Make default game map and add to package'}" IsChecked="{Binding MakeDefault}" />
+                    <Button Style="{StaticResource Primary}" HorizontalAlignment="Left" Margin="0,8,0,0" Content="{inf:T 'HARİTAYI OLUŞTUR (Unreal Editor)', 'CREATE MAP (Unreal Editor)'}" Command="{Binding CreateCommand}" />
+                </StackPanel>
+            </Border>
+            <ItemsControl ItemsSource="{Binding Results}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                            <ContentControl Content="{Binding Status}" ContentTemplate="{StaticResource StateBadge}" />
+                            <TextBlock Margin="10,0,0,0" Text="{Binding Detail}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Style="{StaticResource H2}" Text="{inf:T 'Projedeki haritalar', 'Maps in project'}" />
+            <ItemsControl ItemsSource="{Binding ExistingMaps}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding}" VerticalAlignment="Center" Width="360" />
+                            <Button Padding="8,2" Content="{inf:T 'Varsayılan yap', 'Make default'}" Command="{Binding DataContext.SetDefaultCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Foreground="{StaticResource Muted}" Margin="0,8" Text="{inf:T 'Var olan bir Unreal haritasını eklemek için Dosya Aktarma sayfasını kullanın (.umap, Content yapısıyla birlikte).', 'To add an existing map, use File Import (.umap with its Content layout).'}" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ============ OYUN SİSTEMLERİ ============ -->
+    <DataTemplate DataType="{x:Type vm:SystemsViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="{inf:T 'Oyun Sistemleri Kütüphanesi', 'Game Systems Library'}" />
+            <TextBlock Style="{StaticResource Sub}" Text="{inf:T 'Seçilen modüllerin gerçek C++ kaynakları projeye eklenir ve Build.cs bağımlılıkları güncellenir. Öncesinde otomatik yedek alınır. Bir modül, C++ derlemesi ve PIE testi geçene kadar tamamlanmış sayılmaz.', 'Real C++ sources are added and Build.cs dependencies updated. A backup is taken first.'}" />
+            <Border Style="{StaticResource CardBox}">
+                <ItemsControl ItemsSource="{Binding Modules}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,3,0,6">
+                                <CheckBox IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}">
+                                    <TextBlock><Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="{Binding Badge, Mode=OneWay}" Foreground="{StaticResource Accent2}" FontSize="11" /></TextBlock>
+                                </CheckBox>
+                                <TextBlock Text="{Binding Note}" Foreground="{StaticResource Muted}" Margin="22,0,0,0" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+            <Button Style="{StaticResource Primary}" HorizontalAlignment="Left" Content="{inf:T 'Seçili sistemleri projeye ekle', 'Add selected systems to project'}" Command="{Binding InstallCommand}" />
+            <TextBox Text="{Binding Report, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MinHeight="120" FontFamily="Consolas" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ============ C++ MODÜLLERİ ============ -->
+    <DataTemplate DataType="{x:Type vm:CppViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="{inf:T 'Kod ve Blueprint', 'Code and Blueprint'}" />
+            <Border Style="{StaticResource CardBox}" BorderBrush="#F5B842">
+                <TextBlock Text="{inf:T 'Blueprint oluşturma/düzenleme bu sürümde EKSİK. Blueprint derleme ve geçersiz Blueprint referansı denetimi Hata Kontrolü → Editor doğrulamasında yapılır.', 'Blueprint creation/editing is MISSING in this version. Blueprint compile and reference checks run in Error Check → Editor validation.'}" />
+            </Border>
+            <TextBlock Style="{StaticResource Sub}" Text="{inf:T '.uproject içindeki modüller, Build.cs bağımlılıkları ve Target.cs denetimi. Derleme Unreal Build Tool (Build.bat) ile yapılır; UHT ve derleyici hataları Türkçe açıklanır.', 'Modules, Build.cs dependencies and Target.cs. Builds use Unreal Build Tool.'}" />
+            <WrapPanel>
+                <Button Style="{StaticResource Primary}" Content="{inf:T 'C++ Editor derlemesi', 'C++ editor build'}" Command="{Binding BuildCommand}" />
+                <Button Content="{inf:T 'Visual Studio çözümü üret', 'Generate Visual Studio solution'}" Command="{Binding GenerateSlnCommand}" />
+                <Button Content="{inf:T 'Yenile', 'Refresh'}" Command="{Binding RefreshCommand}" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Targets}" Margin="0,0,0,8" />
+            <DataGrid ItemsSource="{Binding Modules}" IsReadOnly="True" Height="140">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{inf:T 'Modül', 'Module'}" Binding="{Binding Name}" Width="160" />
+                    <DataGridTextColumn Header="{inf:T 'Tür', 'Type'}" Binding="{Binding Type}" Width="90" />
+                    <DataGridTemplateColumn Header="Build.cs" Width="130">
+                        <DataGridTemplateColumn.CellTemplate><DataTemplate><ContentControl Content="{Binding BuildCs}" ContentTemplate="{StaticResource StateBadge}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{inf:T 'Bağımlılıklar', 'Dependencies'}" Binding="{Binding Dependencies}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Style="{StaticResource H2}" Text="{inf:T 'Derleme raporu', 'Build report'}" />
+            <DataGrid ItemsSource="{Binding Issues}" IsReadOnly="True" Height="260">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{inf:T 'Satır', 'Line'}" Binding="{Binding LineNumber}" Width="60" />
+                    <DataGridTextColumn Header="{inf:T 'Açıklama', 'Explanation'}" Binding="{Binding Explanation}" Width="220" />
+                    <DataGridTextColumn Header="{inf:T 'Öneri', 'Suggestion'}" Binding="{Binding Suggestion}" Width="240" />
+                    <DataGridTextColumn Header="Log" Binding="{Binding Line}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ============ DERLEME MERKEZİ ============ -->
+    <DataTemplate DataType="{x:Type vm:BuildViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="{inf:T 'OYUNU WINDOWS EXE OLARAK OLUŞTUR', 'BUILD GAME AS WINDOWS EXE'}" />
+            <TextBlock Style="{StaticResource Sub}" Text="{inf:T 'Unreal Automation Tool BuildCookRun ile build → cook → stage → package → archive. Sonrasında çıktı klasörü denetlenir ve oyun 25 saniyelik başlangıç testinden geçirilir. Unreal oyunu tek bir EXE değildir: klasörün tamamı dağıtılmalıdır.', 'BuildCookRun: build → cook → stage → package → archive, then output verification and a 25 s launch test. An Unreal game is a folder, not a single EXE.'}" />
+            <Border Style="{StaticResource CardBox}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="180" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                    <Label Content="{inf:T 'Yapılandırma', 'Configuration'}" />
+                    <ComboBox Grid.Column="1" Width="200" HorizontalAlignment="Left" ItemsSource="{Binding Configs}" SelectedItem="{Binding Config}" />
+                    <Label Grid.Row="1" Content="{inf:T 'Platform', 'Platform'}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="Win64" VerticalAlignment="Center" Margin="0,0,0,8" />
+                    <Label Grid.Row="2" Content="{inf:T 'Çıktı klasörü', 'Output folder'}" />
+                    <DockPanel Grid.Row="2" Grid.Column="1">
+                        <Button DockPanel.Dock="Right" Margin="8,0,0,8" Content="…" Command="{Binding BrowseCommand}" />
+                        <TextBox Text="{Binding OutputDir}" />
+                    </DockPanel>
+                    <Label Grid.Row="3" Content="{inf:T 'Proje sürümü / paket adı', 'Project version / package name'}" />
+                    <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal">
+                        <TextBox Width="100" Text="{Binding ProjectVersion}" />
+                        <TextBox Width="220" Margin="8,0,0,8" Text="{Binding PackageName}" />
+                    </StackPanel>
+                    <Label Grid.Row="4" Content="{inf:T 'Oyun simgesi (.ico)', 'Game icon (.ico)'}" />
+                    <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal">
+                        <Button Content="{inf:T 'Seç…', 'Choose…'}" Command="{Binding BrowseIconCommand}" />
+                        <TextBlock Text="{Binding IconPath}" VerticalAlignment="Center" Foreground="{StaticResource Muted}" />
+                    </StackPanel>
+                    <WrapPanel Grid.Row="5" Grid.Column="1">
+                        <CheckBox Content="{inf:T 'Pak/IoStore kullan', 'Use Pak/IoStore'}" IsChecked="{Binding Pak}" />
+                        <CheckBox Content="{inf:T 'Temiz derleme', 'Clean build'}" IsChecked="{Binding Clean}" />
+                    </WrapPanel>
+                </Grid>
+            </Border>
+            <WrapPanel>
+                <Button Style="{StaticResource Primary}" Padding="18,10" FontSize="15" Content="{inf:T 'PAKETLE', 'PACKAGE'}" Command="{Binding PackageCommand}" />
+                <Button Content="{inf:T 'Çıktı klasörünü aç', 'Open output folder'}" Command="{Binding OpenOutputCommand}" />
+                <Button Content="{inf:T 'Oyunu çalıştır', 'Run game'}" Command="{Binding RunGameCommand}" />
+            </WrapPanel>
+            <ItemsControl ItemsSource="{Binding Stages}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardBox}" Width="150" Margin="0,0,8,8" Padding="10">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <ContentControl Content="{Binding State}" ContentTemplate="{StaticResource StateBadge}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding Result}" FontWeight="SemiBold" Margin="0,4,0,8" />
+            <ItemsControl ItemsSource="{Binding Checks}" />
+            <TextBlock Style="{StaticResource H2}" Text="{inf:T 'Hatalar (Türkçe açıklamalı)', 'Errors (explained)'}" />
+            <DataGrid ItemsSource="{Binding Issues}" IsReadOnly="True" Height="220">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{inf:T 'Satır', 'Line'}" Binding="{Binding LineNumber}" Width="60" />
+                    <DataGridTextColumn Header="{inf:T 'Açıklama', 'Explanation'}" Binding="{Binding Explanation}" Width="220" />
+                    <DataGridTextColumn Header="{inf:T 'Öneri', 'Suggestion'}" Binding="{Binding Suggestion}" Width="240" />
+                    <DataGridTextColumn Header="Log" Binding="{Binding Line}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ============ TEST MERKEZİ / SAĞLIK ============ -->
+    <DataTemplate DataType="{x:Type vm:HealthViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="{inf:T 'Hata Kontrolü — Proje Sağlığı', 'Error Check — Project Health'}" />
+            <TextBlock Style="{StaticResource Sub}" Text="{inf:T 'Dosya denetimleri anında yapılır. Referans, Blueprint derlemesi ve harita yükleme denetimleri Unreal Editor gerektirir; çalıştırılmadıkça Kontrol edilmedi olarak kalır, asla Hazır gösterilmez.', 'File checks run instantly. Reference, Blueprint and map-load checks need Unreal Editor and stay Not checked until run.'}" />
+            <WrapPanel>
+                <Button Content="{inf:T 'Dosya denetimlerini yenile', 'Refresh file checks'}" Command="{Binding RunStaticCommand}" />
+                <Button Style="{StaticResource Primary}" Content="{inf:T 'Editor doğrulamasını çalıştır', 'Run Editor validation'}" Command="{Binding RunEditorCommand}" />
+            </WrapPanel>
+            <DataGrid ItemsSource="{Binding Items}" IsReadOnly="True" Height="380">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{inf:T 'Kategori', 'Category'}" Binding="{Binding Category}" Width="80" />
+                    <DataGridTextColumn Header="{inf:T 'Alan', 'Area'}" Binding="{Binding Area}" Width="200" />
+                    <DataGridTextColumn Header="{inf:T 'Önem', 'Severity'}" Binding="{Binding Severity}" Width="70" />
+                    <DataGridTemplateColumn Header="{inf:T 'Durum', 'State'}" Width="130">
+                        <DataGridTemplateColumn.CellTemplate><DataTemplate><ContentControl Content="{Binding State}" ContentTemplate="{StaticResource StateBadge}" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{inf:T 'Mesaj', 'Message'}" Binding="{Binding Message}" Width="*" />
+                    <DataGridTextColumn Header="{inf:T 'Öneri', 'Suggestion'}" Binding="{Binding Suggestion}" Width="240" />
+                    <DataGridTextColumn Header="{inf:T 'Otomatik düzeltme', 'Auto-fix'}" Binding="{Binding FixText}" Width="130" />
+                    <DataGridTemplateColumn Width="150">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Margin="2" Padding="8,2" Content="{inf:T 'Düzelt', 'Fix'}" Visibility="{Binding FixId, Converter={StaticResource NullCollapsed}}" Command="{Binding DataContext.FixCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                    <Button Margin="2" Padding="8,2" Content="Log" Visibility="{Binding LogFile, Converter={StaticResource NullCollapsed}}" Command="{Binding DataContext.OpenLogCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Style="{StaticResource H2}" Text="{inf:T 'Editor doğrulama sonuçları', 'Editor validation results'}" />
+            <ItemsControl ItemsSource="{Binding EditorFindings}" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ============ GITHUB ============ -->
+    <DataTemplate DataType="{x:Type vm:GitViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="GitHub" />
+            <TextBlock Style="{StaticResource Sub}" Text="{inf:T 'İsteğe bağlıdır. Kimlik doğrulama Git Credential Manager ile yapılır; Forge jeton saklamaz veya loglamaz. Zorla push asla kullanılmaz. Büyük Unreal varlıkları için Git LFS önerilir (.gitattributes hazır gelir).', 'Optional. Auth via Git Credential Manager; Forge never stores tokens. Never force-pushes. Git LFS recommended.'}" />
+            <TextBlock Foreground="#F0555A" Visibility="{Binding GitAvailable, Converter={StaticResource NotVis}}" Text="{inf:T 'Git bulunamadı: bu bölümün işlemleri devre dışı.', 'Git not found: actions disabled.'}" />
+            <WrapPanel>
+                <Button Content="{inf:T 'Durumu yenile', 'Refresh status'}" Command="{Binding RefreshCommand}" />
+                <Button Content="git init" Command="{Binding InitCommand}" />
+                <Button Content="{inf:T 'GitHub da yeni depo oluştur (tarayıcı)', 'New repo on GitHub (browser)'}" Command="{Binding NewRepoCommand}" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" Margin="0,4,0,8" />
+            <Border Style="{StaticResource CardBox}">
+                <StackPanel>
+                    <Label Content="{inf:T 'Uzak depo adresi (https://github.com/kullanici/depo.git)', 'Remote URL (https://github.com/user/repo.git)'}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Margin="8,0,0,8" Content="{inf:T 'Ayarla', 'Set'}" Command="{Binding SetRemoteCommand}" />
+                        <TextBox Text="{Binding RemoteUrl}" />
+                    </DockPanel>
+                    <Label Content="{inf:T 'Commit mesajı', 'Commit message'}" />
+                    <TextBox Text="{Binding CommitMessage}" />
+                    <WrapPanel>
+                        <Button Style="{StaticResource Primary}" Content="Commit" Command="{Binding CommitCommand}" />
+                        <Button Content="Push" Command="{Binding PushCommand}" />
+                        <Button Content="Pull (ff-only)" Command="{Binding PullCommand}" />
+                    </WrapPanel>
+                    <WrapPanel>
+                        <ComboBox Width="200" ItemsSource="{Binding Branches}" SelectedItem="{Binding SelectedBranch}" />
+                        <Button Margin="8,0,8,8" Content="{inf:T 'Dala geç', 'Switch'}" Command="{Binding SwitchCommand}" />
+                        <TextBox Width="180" Text="{Binding NewBranch}" />
+                        <Button Margin="8,0,8,8" Content="{inf:T 'Yeni dal', 'New branch'}" Command="{Binding CreateBranchCommand}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+            <DataGrid ItemsSource="{Binding Changes}" IsReadOnly="True" Height="220">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{inf:T 'Durum', 'Status'}" Binding="{Binding Status}" Width="70" />
+                    <DataGridTextColumn Header="{inf:T 'Dosya', 'File'}" Binding="{Binding Path}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <WrapPanel Margin="0,8,0,0">
+                <Button Content="{inf:T 'GitHub Actions durumu (gh)', 'GitHub Actions status (gh)'}" Command="{Binding ActionsCommand}" />
+                <Button Content="{inf:T 'Release listesi (gh)', 'Releases (gh)'}" Command="{Binding ReleasesCommand}" />
+            </WrapPanel>
+            <ItemsControl ItemsSource="{Binding Remote}" FontFamily="Consolas" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ============ YEDEKLER ============ -->
+    <DataTemplate DataType="{x:Type vm:BackupsViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="{inf:T 'Yedekler', 'Backups'}" />
+            <TextBlock Style="{StaticResource Sub}" Text="{inf:T 'Tam yedek: proje ZIP olarak, her dosyanın SHA-256 değeriyle saklanır. Binaries, Intermediate, Saved ve DerivedDataCache yeniden üretilebildiği için dahil edilmez. Artımlı yedek bu sürümde yoktur.', 'Full backup as ZIP with per-file SHA-256. Incremental backups are not in this version.'}" />
+            <WrapPanel>
+                <TextBox Width="360" Text="{Binding Description}" ToolTip="{inf:T 'Yedek açıklaması', 'Backup description'}" />
+                <Button Style="{StaticResource Primary}" Margin="8,0,8,8" Content="{inf:T 'Tam yedek al', 'Create full backup'}" Command="{Binding CreateCommand}" />
+                <Button Content="{inf:T 'Yedek klasörünü aç', 'Open backup folder'}" Command="{Binding OpenFolderCommand}" />
+            </WrapPanel>
+            <DataGrid ItemsSource="{Binding Backups}" IsReadOnly="True" Height="360">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{inf:T 'Tarih (UTC)', 'Date (UTC)'}" Binding="{Binding Manifest.CreatedUtc}" Width="150" />
+                    <DataGridTextColumn Header="{inf:T 'Proje', 'Project'}" Binding="{Binding Manifest.ProjectName}" Width="120" />
+                    <DataGridTextColumn Header="{inf:T 'Açıklama', 'Description'}" Binding="{Binding Manifest.Description}" Width="*" />
+                    <DataGridTextColumn Header="{inf:T 'Boyut', 'Size'}" Binding="{Binding ZipBytes, Converter={StaticResource Bytes}}" Width="80" />
+                    <DataGridTemplateColumn Width="330">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Margin="2" Padding="8,2" Content="{inf:T 'Doğrula', 'Verify'}" Command="{Binding DataContext.VerifyCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                    <Button Margin="2" Padding="8,2" Content="{inf:T 'Geri yükle', 'Restore'}" Command="{Binding DataContext.RestoreCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                    <Button Margin="2" Padding="8,2" Content="{inf:T 'Kopya olarak aç', 'Restore as copy'}" Command="{Binding DataContext.RestoreCopyCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="{Binding VerifyResult}" Margin="0,8" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ============ İŞLEM GEÇMİŞİ ============ -->
+    <DataTemplate DataType="{x:Type vm:LogsViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="{inf:T 'İşlem Geçmişi ve Hata Raporları', 'Operation History and Error Reports'}" />
+            <TextBlock Style="{StaticResource Sub}" Text="{inf:T 'Her işlemin başlangıç/bitiş zamanı, hedefi, sonucu, hata kodları ve önerileri. Dışa aktarılan ZIP raporda kullanıcı klasörü yolları ve erişim jetonları maskelenir.', 'Start/end, target, result, error codes and suggestions. Exported reports mask user paths and tokens.'}" />
+            <WrapPanel>
+                <Button Content="{inf:T 'Yenile', 'Refresh'}" Command="{Binding RefreshCommand}" />
+                <Button Style="{StaticResource Primary}" Content="{inf:T 'Seçilenleri ZIP rapor olarak dışa aktar', 'Export selected as ZIP report'}" Command="{Binding ExportCommand}" CommandParameter="{Binding SelectedItems, ElementName=opsGrid}" />
+            </WrapPanel>
+            <DataGrid x:Name="opsGrid" ItemsSource="{Binding Records}" IsReadOnly="True" Height="460">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{inf:T 'Başlangıç (UTC)', 'Start (UTC)'}" Binding="{Binding StartedUtc}" Width="140" />
+                    <DataGridTextColumn Header="{inf:T 'Bitiş (UTC)', 'End (UTC)'}" Binding="{Binding FinishedUtc}" Width="140" />
+                    <DataGridTextColumn Header="{inf:T 'İşlem', 'Operation'}" Binding="{Binding Name}" Width="200" />
+                    <DataGridTextColumn Header="{inf:T 'Proje', 'Project'}" Binding="{Binding Project}" Width="90" />
+                    <DataGridTextColumn Header="{inf:T 'Sonuç', 'Result'}" Binding="{Binding Result}" Width="80" />
+                    <DataGridTextColumn Header="{inf:T 'Hata', 'Error'}" Binding="{Binding Error}" Width="*" />
+                    <DataGridTemplateColumn Width="70">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate><Button Margin="2" Padding="8,2" Content="Log" Command="{Binding DataContext.OpenLogCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" /></DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ============ AYARLAR ============ -->
+    <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="{inf:T 'Ayarlar', 'Settings'}" />
+            <Border Style="{StaticResource CardBox}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Margin="0,0,0,6" Text="{inf:T 'Dil / Language', 'Language / Dil'}" />
+                    <CheckBox Content="English user interface (Türkçe için işareti kaldırın)" IsChecked="{Binding English}" />
+                    <Label Content="{inf:T 'Varsayılan proje klasörü', 'Default projects folder'}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Margin="8,0,0,8" Content="…" Command="{Binding BrowseProjectsCommand}" />
+                        <TextBox Text="{Binding ProjectsDir}" />
+                    </DockPanel>
+                    <Label Content="{inf:T 'Yedek klasörü', 'Backup folder'}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Margin="8,0,0,8" Content="…" Command="{Binding BrowseBackupCommand}" />
+                        <TextBox Text="{Binding BackupDir}" />
+                    </DockPanel>
+                    <CheckBox Content="{inf:T 'Her aktarımdan önce otomatik proje yedeği al', 'Back up project before every import'}" IsChecked="{Binding AutoBackup}" />
+                    <CheckBox Content="{inf:T 'Güncellemeleri denetle', 'Check for updates'}" IsChecked="{Binding CheckUpdates}" />
+                    <Button Style="{StaticResource Primary}" HorizontalAlignment="Left" Margin="0,10,0,0" Content="{inf:T 'Kaydet', 'Save'}" Command="{Binding SaveCommand}" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBox}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Margin="0,0,0,6" Text="{inf:T 'Güncelleme', 'Update'}" />
+                    <TextBlock><Run Text="{inf:T 'Sürüm:', 'Version:'}" /> <Run Text="{Binding Version, Mode=OneWay}" /></TextBlock>
+                    <TextBlock Foreground="{StaticResource Muted}" Text="{inf:T 'Güncelleme yalnızca GitHub Releases üzerinde .sha256 dosyası olan sürümler için önerilir; indirilen kurulum SHA-256 ile doğrulanmadan çalıştırılmaz.', 'Updates are only offered when a .sha256 is published; the installer is never run unless verified.'}" />
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Content="{inf:T 'Güncellemeyi denetle', 'Check for update'}" Command="{Binding CheckUpdateCommand}" />
+                        <Button Content="{inf:T 'İndir, doğrula ve kur', 'Download, verify and install'}" Command="{Binding InstallUpdateCommand}" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding UpdateStatus}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+    <!-- ============ MİT PROJESİ ============ -->
+    <DataTemplate DataType="{x:Type vm:MitProjectViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource H1}" Text="{Binding Profile.Title}" />
+            <TextBlock Foreground="{StaticResource Teal}" FontSize="15" Text="{Binding Profile.SubtitleTr}" Margin="0,0,0,4" />
+            <TextBlock Style="{StaticResource Sub}" Text="{Binding Profile.Manifest.Description}" />
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource CardBox}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource H2}" Margin="0,0,0,6" Text="{inf:T 'Proje profili', 'Project profile'}" />
+                        <TextBlock><Run Text="{inf:T 'Karakterler:', 'Characters:'}" Foreground="{StaticResource Muted}" /> <Run Text="{Binding Characters, Mode=OneWay}" /></TextBlock>
+                        <TextBlock Margin="0,6,0,0"><Run Text="{inf:T 'Hedef mekanikler:', 'Target mechanics:'}" Foreground="{StaticResource Muted}" /> <Run Text="{Binding MechanicsText, Mode=OneWay}" /></TextBlock>
+                        <TextBlock Margin="0,6,0,0"><Run Text="{inf:T 'Hedef ortamlar:', 'Target environments:'}" Foreground="{StaticResource Muted}" /> <Run Text="{Binding Environments, Mode=OneWay}" /></TextBlock>
+                        <TextBlock Margin="0,6,0,0" Foreground="#F5B842" Text="{inf:T 'Karakter modelleri ve İstanbul ortamları otomatik üretilmez; gerçek 3D varlıklar Dosya Aktar ile eklenmelidir.', 'Character models and Istanbul environments are not generated; import real 3D assets.'}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardBox}" BorderBrush="{StaticResource Teal}">
+                    <StackPanel>
+                        <Label Content="{inf:T 'Yerel proje klasörü', 'Local project folder'}" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Margin="8,0,0,8" Content="…" Command="{Binding BrowseCommand}" />
+                            <TextBox Text="{Binding ProjectDir, UpdateSourceTrigger=LostFocus}" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <WrapPanel>
+                            <Button Content="{inf:T 'Tara', 'Scan'}" Command="{Binding ScanCommand}" />
+                            <Button Content="{inf:T 'Etkin proje yap', 'Activate'}" Command="{Binding UseProjectCommand}" />
+                            <Button Content="{inf:T 'Unreal Editor da aç', 'Open in Unreal Editor'}" Command="{Binding OpenEditorCommand}" />
+                        </WrapPanel>
+                        <WrapPanel>
+                            <Button Style="{StaticResource Primary}" Content="{inf:T 'Yeni MİT projesi oluştur', 'Create new MİT project'}" Command="{Binding CreateCommand}" />
+                            <Button Content="{inf:T 'Eski prototipi geri yükle (onaylı)', 'Restore old prototype (confirmed)'}" Command="{Binding RestoreCommand}" />
+                        </WrapPanel>
+                        <WrapPanel>
+                            <Button Content="{inf:T '1. C++ derle', '1. Build C++'}" Command="{Binding BuildCommand}" />
+                            <Button Content="{inf:T '2. IlkIz haritası oluştur', '2. Create IlkIz map'}" Command="{Binding CreateMapCommand}" />
+                            <Button Content="{inf:T '3. Editor doğrulaması', '3. Editor validation'}" Command="{Binding ValidateCommand}" />
+                            <Button Style="{StaticResource Primary}" Content="{inf:T '4. Win64 paketle', '4. Package Win64'}" Command="{Binding GoCommand}" CommandParameter="build" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <TextBlock Style="{StaticResource H2}" Text="{inf:T 'Projede gerçekten bulunanlar', 'What the project really contains'}" />
+            <TextBlock Style="{StaticResource Sub}" Text="{inf:T 'Kurulu: kodda var ve C++ derlemesi başarılı (oyun içi davranış ayrıca test edilmeli) · Test edilmedi: var ama derlenmedi/yüklenmedi · Eksik · Uyumsuz · Hatalı', 'Installed · Not tested · Missing · Incompatible · Broken'}" />
+            <DataGrid ItemsSource="{Binding Results}" IsReadOnly="True" Height="460">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{inf:T 'Denetim', 'Check'}" Binding="{Binding Area}" Width="240" />
+                    <DataGridTemplateColumn Header="{inf:T 'Durum', 'Status'}" Width="130">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="4" Padding="8,2" Background="{Binding Status, Converter={StaticResource StateBrush}}" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding StatusText}" Foreground="#0E0F12" FontWeight="SemiBold" FontSize="11" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{inf:T 'Ayrıntı', 'Detail'}" Binding="{Binding Detail}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

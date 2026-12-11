@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "minEngine": "5.1",
+  "files": [
+    { "source": "ForgeQuestSubsystem.h", "target": "Source/{{PROJECT}}/Public/ForgeQuestSubsystem.h" },
+    { "source": "ForgeQuestSubsystem.cpp", "target": "Source/{{PROJECT}}/Private/ForgeQuestSubsystem.cpp" }
+  ],
+  "setupSteps": ["GameInstance alt sistemi olarak otomatik oluşur; Blueprint'ten 'Get ForgeQuestSubsystem' ile erişilir."],
+  "testScenarios": ["StartQuest(\"Q1\", 3) → Active.", "3 kez AddProgress → Completed ve OnQuestChanged olayı.", "F5/F9 sonrası görev durumu korunur."]
+}

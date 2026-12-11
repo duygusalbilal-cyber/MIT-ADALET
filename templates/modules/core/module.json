@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "minEngine": "5.1",
+  "files": [
+    { "source": "Module.h", "target": "Source/{{PROJECT}}/{{PROJECT}}.h" },
+    { "source": "Module.cpp", "target": "Source/{{PROJECT}}/{{PROJECT}}.cpp" },
+    { "source": "GameMode.h", "target": "Source/{{PROJECT}}/Public/{{PROJECT}}GameMode.h" },
+    { "source": "GameMode.cpp", "target": "Source/{{PROJECT}}/Private/{{PROJECT}}GameMode.cpp" },
+    { "source": "PlayerController.h", "target": "Source/{{PROJECT}}/Public/{{PROJECT}}PlayerController.h" },
+    { "source": "PlayerController.cpp", "target": "Source/{{PROJECT}}/Private/{{PROJECT}}PlayerController.cpp" },
+    { "source": "Character.h", "target": "Source/{{PROJECT}}/Public/{{PROJECT}}Character.h" },
+    { "source": "Character.cpp", "target": "Source/{{PROJECT}}/Private/{{PROJECT}}Character.cpp" },
+    { "source": "GameInstance.h", "target": "Source/{{PROJECT}}/Public/{{PROJECT}}GameInstance.h" },
+    { "source": "GameInstance.cpp", "target": "Source/{{PROJECT}}/Private/{{PROJECT}}GameInstance.cpp" },
+    { "source": "SaveGame.h", "target": "Source/{{PROJECT}}/Public/{{PROJECT}}SaveGame.h" },
+    { "source": "SaveGame.cpp", "target": "Source/{{PROJECT}}/Private/{{PROJECT}}SaveGame.cpp" },
+    { "source": "HUD.h", "target": "Source/{{PROJECT}}/Public/{{PROJECT}}HUD.h" },
+    { "source": "HUD.cpp", "target": "Source/{{PROJECT}}/Private/{{PROJECT}}HUD.cpp" }
+  ],
+  "setupSteps": ["Proje oluşturulunca otomatik bağlanır: DefaultEngine.ini GlobalDefaultGameMode ve GameInstanceClass."],
+  "testScenarios": [
+    "PIE: WASD ile hareket, fare ile bakış, Space ile zıplama.",
+    "F5 ile kaydet, karakteri taşı, F9 ile yükle: konum geri gelir.",
+    "Kamera modu: birinci şahıs şablonunda kamera göz hizasında."
+  ]
+}

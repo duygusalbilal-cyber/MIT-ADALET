@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <AssemblyName>UnrealGameForgeMIT</AssemblyName>
+    <RootNamespace>Forge.Desktop</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\forge.ico</ApplicationIcon>
+    <Version>0.1.0</Version>
+    <Product>Unreal Game Forge — MİT Edition</Product>
+    <Company>Unreal Game Forge</Company>
+    <Description>Unreal Engine için proje oluşturma, dosya aktarma ve Windows paketleme aracı</Description>
+    <NoWarn>CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Forge.Core\Forge.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\forge.ico" />
+    <None Include="..\..\templates\**\*" LinkBase="templates" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\unreal\EditorScripts\*.py" LinkBase="templates\editor-scripts" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,7 @@
+{
+  "version": "0.1.0",
+  "minEngine": "5.1",
+  "files": [],
+  "setupSteps": ["Ek dosya üretmez: karakter ve sağlık bileşeninde replikasyonu açar. PIE'de 'Number of Players' = 2 ve 'Play As Listen Server' ile deneyin."],
+  "testScenarios": ["2 oyunculu PIE: iki karakter birbirinin hareketini görür.", "Sunucuda verilen hasar istemcide sağlık olarak görünür."]
+}

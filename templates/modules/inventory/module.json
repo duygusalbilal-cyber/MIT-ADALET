@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "minEngine": "5.1",
+  "files": [
+    { "source": "ForgeInventoryComponent.h", "target": "Source/{{PROJECT}}/Public/ForgeInventoryComponent.h" },
+    { "source": "ForgeInventoryComponent.cpp", "target": "Source/{{PROJECT}}/Private/ForgeInventoryComponent.cpp" }
+  ],
+  "setupSteps": ["Oyuncu karakterine otomatik eklenir (Inventory bileşeni)."],
+  "testScenarios": ["Eşya topla → GetCount artar.", "MaxSlots dolunca yeni tür eşya reddedilir.", "F5/F9 sonrası envanter korunur."]
+}

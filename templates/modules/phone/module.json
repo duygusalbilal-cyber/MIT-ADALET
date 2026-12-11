@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "minEngine": "5.1",
+  "files": [
+    { "source": "ForgePhoneComponent.h", "target": "Source/{{PROJECT}}/Public/ForgePhoneComponent.h" },
+    { "source": "ForgePhoneComponent.cpp", "target": "Source/{{PROJECT}}/Private/ForgePhoneComponent.cpp" }
+  ],
+  "setupSteps": ["Oyuncu karakterine otomatik eklenir. Mesaj göndermek için Phone->ReceiveMessage(Gönderen, Metin)."],
+  "testScenarios": ["ReceiveMessage → HUD'da '[T] Telefon (1 yeni)' görünür.", "T → telefon paneli açılır, mesajlar okundu olur.", "F5/F9 sonrası mesajlar korunur."]
+}

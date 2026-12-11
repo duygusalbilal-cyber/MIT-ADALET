@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0",
+  "minEngine": "5.1",
+  "files": [
+    { "source": "ForgeVehiclePawn.h", "target": "Source/{{PROJECT}}/Public/ForgeVehiclePawn.h" },
+    { "source": "ForgeVehiclePawn.cpp", "target": "Source/{{PROJECT}}/Private/ForgeVehiclePawn.cpp" }
+  ],
+  "setupSteps": [
+    "DENEYSEL: ForgeVehiclePawn'dan bir Blueprint türetin.",
+    "Mesh bileşenine kendi iskeletli araç modelinizi (tekerlek kemikleriyle) ve Physics Asset'i atayın.",
+    "Chaos Vehicle Movement bileşeninde tekerlek sınıflarını ve kemik adlarını ayarlayın."
+  ],
+  "testScenarios": ["Araç modeli atandıktan sonra W/S gaz-fren, A/D direksiyon, Space el freni."]
+}

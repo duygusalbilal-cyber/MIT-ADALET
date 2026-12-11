@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "minEngine": "5.1",
+  "files": [
+    { "source": "ForgeDialogueComponent.h", "target": "Source/{{PROJECT}}/Public/ForgeDialogueComponent.h" },
+    { "source": "ForgeDialogueComponent.cpp", "target": "Source/{{PROJECT}}/Private/ForgeDialogueComponent.cpp" }
+  ],
+  "setupSteps": [
+    "Konuşan aktöre ForgeDialogue bileşeni ekleyin; InlineLines doldurun veya CSV'den içe aktarılan DataTable'ı (satır yapısı ForgeDialogueLine) atayın.",
+    "CSV sütunları: Name,Speaker,Line,Next,Duration,QuestToStart"
+  ],
+  "testScenarios": ["NPC ile E → ilk replik altyazıda görünür.", "Süre dolunca sonraki replik; Next boşsa diyalog biter.", "QuestToStart dolu replik görevi başlatır."]
+}
