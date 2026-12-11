@@ -6,3 +6,4 @@ DerivedDataCache/
 BuildOutput/
 *.sln
 /MapGeneration.log
+/Build/Windows/FileOpenOrder/

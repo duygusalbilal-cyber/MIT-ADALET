@@ -61,8 +61,8 @@ AMitCharacter::AMitCharacter()
 
     auto* Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
     Body->SetupAttachment(GetCapsuleComponent());
-    Body->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Capsule.Capsule")));
-    Body->SetRelativeScale3D(FVector(0.63, 0.63, 1.6));
+    Body->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder")));
+    Body->SetRelativeScale3D(FVector(0.44, 0.38, 1.45));
     Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
